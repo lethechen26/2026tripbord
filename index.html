@@ -171,6 +171,7 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media(prefers-reduced-motion:reduce){.nav .ico{transition:none}}
 .card{margin-top:12px;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--bg)}
 .fx{border:0;background:color-mix(in srgb,#f5a623 14%,var(--bg))}
+.g3d{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(max-width:600px){.g3d{grid-template-columns:minmax(0,1fr)}}
 .fxh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.fxh h2{font-size:17px;display:flex;align-items:center;gap:8px}
 .ico2{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f5a623;color:#fff}.ico2 svg{width:18px;height:18px}
 .ci{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--cc) 17%,var(--bg));color:var(--cc)}.ci svg{width:20px;height:20px}
@@ -266,23 +267,30 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
   <div class="row"><button class="btn pri" type="button" id="qGo">用班機號碼自動查航線</button><span class="small" id="qMsg"></span></div>
   <p class="small" style="margin:6px 0 0">改完會自動儲存。查航線會一併帶入目的地、幣別和匯率；起降時間請點「查起降時間」確認後填入。</p>
 </section>
-<details class="box" id="setup" open>
-  <summary>旅程名稱與匯率</summary>
-  <form id="sf">
-    <label class="f full">旅程名稱<input id="sName"></label>
-    <p class="small" style="margin:8px 0 0">日期和班機在上方「班機與日期」修改，同行成員在「分帳」頁設定。</p>
-    <h4 style="margin-top:14px">目的地與匯率</h4>
-    <div class="g2">
-      <label class="f">國家（輸入後自動帶入幣別和匯率）<input id="sCountry" list="countryList" placeholder="例如：日本、泰國、美國" autocomplete="off"></label>
-      <label class="f">地點城市（地圖搜尋會自動加上）<input id="sCity" placeholder="首爾"></label>
-      <label class="f">幣別代碼<input id="sCur" placeholder="KRW" maxlength="3" style="text-transform:uppercase"></label>
-      <label class="f" id="rateLab">匯率：1 單位 = 台幣<input type="number" step="any" min="0" id="sRate"></label>
-    </div>
-    <datalist id="countryList"></datalist>
-    <div class="row" style="margin-top:8px"><button class="btn" type="button" id="fxBtn">抓最新匯率</button><span class="small" id="fxMsg"></span></div>
-    <div class="row"><button class="btn pri" type="submit">儲存設定</button><span class="small" id="smsg"></span></div>
-  </form>
-</details>
+<div class="card fx" id="dest">
+  <h4>目的地與匯率</h4>
+  <div class="g3d">
+    <label class="f">旅程名稱<input id="sName" autocomplete="off"></label>
+    <label class="f">旅遊國家（決定記帳幣別）<input id="sCountry" list="countryList" placeholder="例如：韓國、日本" autocomplete="off"></label>
+    <label class="f">城市（地圖搜尋用）<input id="sCity" placeholder="首爾" autocomplete="off"></label>
+  </div>
+  <datalist id="countryList"></datalist>
+  <p class="note" id="destMsg" hidden></p>
+    <div class="fxh" style="margin-top:16px"><h2><span class="ico2" data-i="coin"></span>今日匯率</h2><button class="btn" type="button" id="rxBtn">更新匯率</button></div>
+    <div class="fxb" id="rxBig"></div>
+    <p class="small" id="rxSub" style="margin:2px 0 0"></p>
+    <p class="small" id="rxAt" style="margin:2px 0 0"></p>
+    <p class="note" id="rxMsg"></p>
+    <div class="conv"><label class="f" id="cvL">韓元<input id="cvK" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label><span>=</span><label class="f">台幣<input id="cvT" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label></div>
+    <details style="margin-top:6px"><summary class="small">手動改匯率</summary>
+      <div class="row" style="margin-top:0"><input id="rxMan" type="number" step="any" min="0" style="flex:1 1 140px" aria-label="1 單位等於多少台幣"><button class="btn" type="button" id="rxSet">套用</button></div></details>
+</div>
+  <div class="card">
+    <h4>同行成員</h4>
+    <div class="mem" id="mems"></div>
+    <div class="row" style="margin-top:4px"><input id="mNew" placeholder="輸入名字" style="flex:1 1 160px" aria-label="新成員名字"><button class="btn" type="button" id="mAdd">加入</button></div>
+    <p class="small" style="margin:6px 0 0">記帳時可以選誰付錢、誰要分攤，分帳頁會自動算出結果。</p>
+  </div>
 <div class="card">
   <div class="bgs" id="bgs" style="margin:0"><span class="lab">背景</span></div>
   <input type="file" id="bgFile" accept="image/*" hidden>
@@ -293,7 +301,7 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 </div>
 <details class="box" open>
   <summary>分享與備份</summary>
-  <p class="small">資料只存在這台裝置的瀏覽器。要給同行的人一起編輯：按「複製備份碼」傳給對方，對方用同一個 HTML 檔開啟後貼上、按「還原」。</p>
+  <p class="small">行程和帳目會自動存在這台裝置的瀏覽器，不會跟別人同步。要給同行的人或換手機：按「複製備份碼」傳過去，對方打開同一個網址，貼進下面的框再按「還原」。</p>
   <div class="row">
     <button class="btn" id="cpText" type="button">複製行程文字（貼 LINE 用）</button>
     <button class="btn" id="cpJson" type="button">複製備份碼</button>
@@ -308,16 +316,6 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 </section>
 
 <section id="vLedger" hidden>
-  <div class="card fx">
-    <div class="fxh"><h2><span class="ico2" data-i="coin"></span>今日匯率</h2><button class="btn" type="button" id="rxBtn">更新匯率</button></div>
-    <div class="fxb" id="rxBig"></div>
-    <p class="small" id="rxSub" style="margin:2px 0 0"></p>
-    <p class="small" id="rxAt" style="margin:2px 0 0"></p>
-    <p class="note" id="rxMsg"></p>
-    <div class="conv"><label class="f" id="cvL">韓元<input id="cvK" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label><span>=</span><label class="f">台幣<input id="cvT" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label></div>
-    <details style="margin-top:6px"><summary class="small">手動改匯率</summary>
-      <div class="row" style="margin-top:0"><input id="rxMan" type="number" step="any" min="0" style="flex:1 1 140px" aria-label="1 單位等於多少台幣"><button class="btn" type="button" id="rxSet">套用</button></div></details>
-  </div>
   <div class="card tot" id="tot"></div>
   <form class="add" id="ef">
     <h4 id="eft">記一筆帳</h4>
@@ -344,11 +342,6 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 
 <section id="vSplit" hidden>
   <div class="card tot" id="sTot"></div>
-  <div class="card">
-    <h4>同行成員</h4>
-    <div class="mem" id="mems"></div>
-    <div class="row" style="margin-top:4px"><input id="mNew" placeholder="輸入名字" style="flex:1 1 160px" aria-label="新成員名字"><button class="btn" type="button" id="mAdd">加入</button></div>
-  </div>
   <div class="card" id="acctBody"></div>
   <div class="card" id="cats2" hidden></div>
   <p class="note" id="skip" hidden></p>
@@ -569,11 +562,11 @@ function renderRate(){
   $('rxMan').placeholder=`1 ${t.cur} = ? 台幣`;
 }
 async function refreshRate(){
-  const c=S.trip.cur;if(c==='TWD'){$('rxMsg').textContent='新台幣不用換匯。';return}
+  const c=S.trip.cur;if(c==='TWD'){Object.assign(S.trip,{rate:1,rateAt:todayKey(),rateSrc:''});save();moneyAll();$('rxMsg').textContent='新台幣不用換匯。';return}
   $('rxMsg').textContent='抓取匯率中⋯';
   try{const r=await fetch('https://open.er-api.com/v6/latest/TWD').then(r=>r.json());const v=r&&r.rates&&Number(r.rates[c]);if(!(v>0))throw 0;
     const dt=new Date((Number(r.time_last_update_unix)||0)*1000);
-    Object.assign(S.trip,{rate:Number((1/v).toPrecision(4)),rateAt:todayKey(),rateSrc:`${dt.getMonth()+1}/${dt.getDate()}`});save();$('sRate').value=S.trip.rate;
+    Object.assign(S.trip,{rate:Number((1/v).toPrecision(4)),rateAt:todayKey(),rateSrc:`${dt.getMonth()+1}/${dt.getDate()}`});save();
     $('rxMsg').textContent='';moneyAll()}
   catch(e){$('rxMsg').textContent=`抓不到匯率（可能沒有網路），先用 1 ${c} = ${S.trip.rate} 台幣計算。`}
 }
@@ -595,7 +588,7 @@ function whoOpts(payer,split){
   const M=S.trip.members;
   $('ePayer').innerHTML=M.map(m=>`<option${m===payer?' selected':''}>${esc(m)}</option>`).join('');
   $('eSplit').innerHTML=M.map((m,i)=>`<label><input type="checkbox" data-m="${i}"${!split||split.includes(m)?' checked':''}>${esc(m)}</label>`).join('');
-  $('eWhoHint').textContent=M.length<2?'到「分帳」頁加入同行成員，就能分攤。':'';
+  $('eWhoHint').textContent=M.length<2?'到「旅程資訊」頁加入同行成員，就能分攤。':'';
 }
 function renderExpForm(e,pre){
   eEdit=e?e.id:null;const f=!e&&pre?findItem(pre):null;
@@ -633,10 +626,11 @@ function go(v){if(v==='flight'||v==='set')v='info';
   view=VIEWS[v]?v:'plan';ls.set('trip-view',view);
   for(const[k,id]of Object.entries(VIEWS))$(id).hidden=k!==view;
   for(const b of $('nav').querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',String(b.dataset.v===view));
-  if(view==='ledger'){if(!eEdit)itemOpts($('eItem').value);renderRate();autoRate()}
+  if(view==='ledger'&&!eEdit)itemOpts($('eItem').value);
+  if(view==='info')renderRate();
 }
 function fillSetup(){
-  const t=S.trip;$('sName').value=t.name;$('sRate').value=t.rate;$('sCity').value=t.city||'';$('sCountry').value=t.country||'';$('sCur').value=t.cur;rateLabel();renderMembers();
+  const t=S.trip;$('sName').value=t.name;$('sCity').value=t.city||'';$('sCountry').value=t.country||'';$('destMsg').hidden=true;renderMembers();
 }
 let fdur=60;
 const others=()=>(S.days[day]||[]).filter(i=>i.id!==editing);
@@ -749,11 +743,6 @@ $('mAdd').addEventListener('click',()=>{const v=$('mNew').value.trim();if(!v)ret
 $('mNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('mAdd').click()}});
 $('mems').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;if(S.trip.members.length<=1){toast('至少要留一位成員',false);return}
   const i=+b.dataset.rm,m=S.trip.members[i];S.trip.members.splice(i,1);undo=()=>{S.trip.members.splice(i,0,m);renderMembers();whoOpts($('ePayer').value,null)};memChanged();toast(`已移除 ${m}`,true)});
-$('sf').addEventListener('submit',e=>{
-  e.preventDefault();
-  const t=S.trip,nr=Number($('sRate').value);if(nr>0&&nr!==t.rate)t.rateAt='manual';Object.assign(t,{name:$('sName').value.trim()||'旅行行程',city:$('sCity').value.trim(),rate:Number($('sRate').value)||t.rate,country:$('sCountry').value.trim(),cur:(/^[A-Za-z]{3}$/.test($('sCur').value.trim())?$('sCur').value.trim().toUpperCase():t.cur)});
-  save();render();resetForm();renderQuick();$('smsg').textContent='已儲存。';toast('旅程設定已更新',false);
-});
 
 const asText=()=>{const t=S.trip;return `${t.name}\n去程 ${t.out.no} ${md(t.start)} ${t.out.from} ${t.out.dep} → 抵達 ${t.out.arr}\n回程 ${t.ret.no} ${md(t.end)} 起飛 ${t.ret.dep} → ${t.ret.to} ${t.ret.arr}\n\n`+
   dates().map((k,i,a)=>`【${md(k)}（${wd(k)}）${label(k,i,a.length)}】\n`+(items(k).map(i=>`${i.time}${i.dur?'~'+endOf(i):''} [${CN[i.cat]}] ${i.title}${i.place?'（'+i.place+'）':''}${expOf(i.id).length?`　已記帳 ${won(sumOf(expOf(i.id)))}`:''}${i.note?'\n   '+i.note.replace(/\n/g,'\n   '):''}`).join('\n')||'（尚未安排）')).join('\n\n')};
@@ -773,7 +762,6 @@ $('reset').addEventListener('click',()=>{
   rs=0;$('reset').textContent='重設為預設行程';S=DEF();save();day=dates()[0];fillSetup();render();resetForm();renderQuick();renderExpForm(null);$('iomsg').textContent='已重設。'
 });
 
-function rateLabel(){const c=$('sCur').value.trim().toUpperCase()||S.trip.cur;$('rateLab').firstChild.textContent=`匯率：1 ${(CUR[c]||[c])[0]} = 台幣`}
 async function rateOf(c){const r=await fetch('https://open.er-api.com/v6/latest/TWD').then(r=>r.json());const v=r&&r.rates&&Number(r.rates[c]);if(!(v>0))throw 0;return Number((1/v).toPrecision(4))}
 const AP={TPE:'台北',TSA:'台北松山',KHH:'高雄',RMQ:'台中',ICN:'首爾',GMP:'首爾',PUS:'釜山',CJU:'濟州',TAE:'大邱',NRT:'東京',HND:'東京',KIX:'大阪',ITM:'大阪',NGO:'名古屋',FUK:'福岡',CTS:'札幌',OKA:'沖繩',SDJ:'仙台',KMJ:'熊本',KOJ:'鹿兒島',HIJ:'廣島',OKJ:'岡山',TAK:'高松',KMQ:'小松',HKD:'函館',HKG:'香港',MFM:'澳門',BKK:'曼谷',DMK:'曼谷',CNX:'清邁',HKT:'普吉島',SGN:'胡志明市',HAN:'河內',DAD:'峴港',CXR:'芽莊',PQC:'富國島',SIN:'新加坡',KUL:'吉隆坡',BKI:'亞庇',PEN:'檳城',MNL:'馬尼拉',CEB:'宿霧',DPS:'峇里島',CGK:'雅加達',PVG:'上海',SHA:'上海',PEK:'北京',PKX:'北京',CAN:'廣州',SZX:'深圳',XMN:'廈門',LAX:'洛杉磯',SFO:'舊金山',JFK:'紐約',EWR:'紐約',SEA:'西雅圖',ORD:'芝加哥',IAH:'休士頓',HNL:'夏威夷',GUM:'關島',SPN:'塞班',LHR:'倫敦',CDG:'巴黎',FRA:'法蘭克福',MUC:'慕尼黑',AMS:'阿姆斯特丹',VIE:'維也納',FCO:'羅馬',MXP:'米蘭',BCN:'巴塞隆納',MAD:'馬德里',PRG:'布拉格',IST:'伊斯坦堡',ZRH:'蘇黎世',SYD:'雪梨',MEL:'墨爾本',BNE:'布里斯本',AKL:'奧克蘭',YVR:'溫哥華',YYZ:'多倫多',DXB:'杜拜',DEL:'德里'};
 const ISO={KR:['韓國','KRW'],JP:['日本','JPY'],CN:['中國','CNY'],HK:['香港','HKD'],MO:['澳門','MOP'],TH:['泰國','THB'],VN:['越南','VND'],SG:['新加坡','SGD'],MY:['馬來西亞','MYR'],PH:['菲律賓','PHP'],ID:['印尼','IDR'],US:['美國','USD'],GU:['關島','USD'],MP:['塞班','USD'],GB:['英國','GBP'],FR:['法國','EUR'],DE:['德國','EUR'],IT:['義大利','EUR'],ES:['西班牙','EUR'],NL:['荷蘭','EUR'],AT:['奧地利','EUR'],GR:['希臘','EUR'],PT:['葡萄牙','EUR'],FI:['芬蘭','EUR'],IE:['愛爾蘭','EUR'],BE:['比利時','EUR'],AU:['澳洲','AUD'],NZ:['紐西蘭','NZD'],CA:['加拿大','CAD'],CH:['瑞士','CHF'],TR:['土耳其','TRY'],CZ:['捷克','CZK'],IN:['印度','INR'],AE:['阿聯','AED'],TW:['台灣','TWD']};
@@ -816,21 +804,16 @@ $('qGo').addEventListener('click',async()=>{
   const need=!t.out.dep||!t.out.arr||(rn&&(!t.ret.dep||!t.ret.arr));
   $('qMsg').textContent=(msg.length?msg.join('；')+'。':'已帶入日期、航線、目的地和匯率。')+(need?'起降時間請點「查起降時間」確認後填入。':'');
 });
-async function fetchFx(apply){
-  const c=$('sCur').value.trim().toUpperCase();if(!/^[A-Z]{3}$/.test(c)){$('fxMsg').textContent='請先輸入國家或三碼幣別（例如 JPY）。';return}
-  if(c==='TWD'){$('sRate').value=1;$('fxMsg').textContent='新台幣不用換匯。';return}
-  $('fxMsg').textContent='抓取匯率中⋯';
-  try{const r=await fetch('https://open.er-api.com/v6/latest/TWD').then(r=>r.json());const v=r&&r.rates&&Number(r.rates[c]);if(!(v>0))throw 0;
-    const rate=Number((1/v).toPrecision(4));$('sRate').value=rate;
-    const dt=new Date((Number(r.time_last_update_unix)||0)*1000);
-    $('fxMsg').textContent=`1 ${c} ≈ ${rate} 台幣（市場中間價，${dt.getMonth()+1}/${dt.getDate()} 更新）`;
-    if(apply){Object.assign(S.trip,{cur:c,rate,country:$('sCountry').value.trim(),rateAt:todayKey(),rateSrc:`${dt.getMonth()+1}/${dt.getDate()}`});save();render();toast(`匯率已更新：1 ${c} ≈ ${rate} 台幣`,false)}}
-  catch(e){$('fxMsg').textContent='目前抓不到匯率（可能沒有網路），請手動填入。'}
-}
 $('countryList').innerHTML=Object.keys(COUNTRY).filter(k=>!['首爾','釜山','大陸','阿聯'].includes(k)).map(k=>`<option value="${k}">`).join('');
-$('sCountry').addEventListener('change',()=>{const c=curOf($('sCountry').value);if(c){if(c===S.trip.cur&&$('sCur').value===c&&$('fxMsg').textContent)return;$('sCur').value=c;rateLabel();fetchFx(true)}else $('fxMsg').textContent='找不到這個國家的幣別，請在「幣別代碼」手動輸入三碼（例如 EUR）。'});
-$('sCur').addEventListener('change',()=>{rateLabel();fetchFx(true)});
-$('fxBtn').addEventListener('click',()=>fetchFx(true));
+$('sName').addEventListener('change',()=>{S.trip.name=$('sName').value.trim()||'旅行行程';$('sName').value=S.trip.name;save();renderHead();toast('已儲存',false)});
+$('sCity').addEventListener('change',()=>{S.trip.city=$('sCity').value.trim();save();renderList();toast('已儲存',false)});
+$('sCountry').addEventListener('change',()=>{
+  const v=$('sCountry').value.trim(),c=curOf(v),m=$('destMsg');S.trip.country=v;
+  if(!c){m.hidden=false;m.textContent=`找不到「${v}」的幣別，先繼續用${cinfo()[0]}計算。可以換個寫法，例如「日本」「泰國」「美國」。`;save();return}
+  m.hidden=true;
+  if(c!==S.trip.cur){S.trip.cur=c;S.trip.rateAt='';save();moneyAll();refreshRate();toast(`幣別換成${cinfo()[0]}，正在抓今日匯率`,false)}
+  else{save();toast('已儲存',false)}
+});
 function buildList(){
   const t=S.trip,ds=dates();
   let h=`<h1>${esc(t.name)}</h1><div class="fl">去程 ${esc(t.out.no)} ${md(ds[0])} ${esc(t.out.from)} ${esc(t.out.dep)} → 抵達 ${esc(t.out.arr)}　｜　回程 ${esc(t.ret.no)} ${md(ds[ds.length-1])} 起飛 ${esc(t.ret.dep)} → ${esc(t.ret.to)} ${esc(t.ret.arr)}　｜　1 ${esc(t.cur)} ≈ ${t.rate} 台幣</div>`;
@@ -877,7 +860,7 @@ $('eCat').innerHTML=CATS.map(([k,n])=>`<option value="${k}">${n}</option>`).join
 $('ePay').innerHTML=PAYS.map(p=>`<option>${p}</option>`).join('');
 $('rxBtn').addEventListener('click',refreshRate);
 $('rxSet').addEventListener('click',()=>{const v=Number($('rxMan').value);if(!(v>0)){$('rxMsg').textContent='請填大於 0 的數字。';return}
-  Object.assign(S.trip,{rate:v,rateAt:'manual'});save();$('sRate').value=v;$('rxMan').value='';$('rxMsg').textContent='';moneyAll();toast(`匯率改成 1 ${S.trip.cur} = ${v} 台幣`,false)});
+  Object.assign(S.trip,{rate:v,rateAt:'manual'});save();$('rxMan').value='';$('rxMsg').textContent='';moneyAll();toast(`匯率改成 1 ${S.trip.cur} = ${v} 台幣`,false)});
 $('cvK').addEventListener('input',()=>conv('k'));$('cvT').addEventListener('input',()=>conv('t'));
 $('eItem').addEventListener('change',()=>{const f=findItem($('eItem').value);if(f){$('eTitle').value=f.i.title;$('eCat').value=f.i.cat;dayOpts(f.k)}else{$('eTitle').value='';$('eTitle').focus()}});
 $('eAmt').addEventListener('input',updEHint);$('eSplit').addEventListener('change',updEHint);
@@ -901,7 +884,7 @@ $('elist').addEventListener('click',e=>{
     if(eEdit===x.id)renderExpForm(null);save();renderExpList();renderSplit();renderList();toast(`已刪除「${x.title}」${won(x.amount)}`,true)}
 });
 for(const el of document.querySelectorAll('[data-i]'))el.innerHTML=svg(NI[el.dataset.i]||'');
-day=dates()[0];applyBg();fillSetup();render();resetForm();renderQuick();renderExpForm(null);go(ls.get('trip-view')||'plan');
+day=dates()[0];applyBg();fillSetup();render();resetForm();renderQuick();renderExpForm(null);go(ls.get('trip-view')||'plan');autoRate();
 }
 </script>
 </body></html>
