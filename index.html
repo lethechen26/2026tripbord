@@ -161,18 +161,25 @@ body.hasbg .sw{display:flex}
 .it.drag{position:relative;z-index:3;background:var(--bg);box-shadow:0 10px 28px rgba(0,0,0,.2);border-radius:12px;border-bottom-color:transparent}
 .it.drag .grip{cursor:grabbing;color:var(--ink)}
 body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
-.nav{position:sticky;top:6px;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:14px 0 0;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 22px rgba(30,40,80,.1)}
-.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:4px 0;border:0;border-radius:16px;background:none;color:var(--mute);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.nav .ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 15%,var(--bg));color:var(--k);transition:transform .25s}
+.nav{position:sticky;top:8px;z-index:5;display:flex;gap:4px;width:max-content;max-width:100%;margin:12px 0 0 auto;padding:5px;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 20px rgba(30,40,80,.16)}
+.nav button{display:flex;align-items:center;gap:4px;min-height:44px;padding:3px;border:0;border-radius:999px;background:none;color:var(--mute);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.nav .lb{display:none;padding-right:10px;white-space:nowrap}
+.nav .ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--k) 15%,var(--bg));color:var(--k);transition:transform .25s}
 .nav svg{width:19px;height:19px}
-.nav button[aria-pressed=true]{background:color-mix(in srgb,var(--k) 12%,var(--bg));color:color-mix(in srgb,var(--k) 62%,var(--ink))}
-.nav button[aria-pressed=true] .ico{background:var(--k);color:#fff;transform:rotate(-8deg) scale(1.08)}
-@media(min-width:601px){.nav button{flex-direction:row;gap:8px;font-size:15px;min-height:56px}}
+.nav button:hover .ico{transform:scale(1.08)}
+.nav button[aria-pressed=true]{background:color-mix(in srgb,var(--k) 14%,var(--bg));color:color-mix(in srgb,var(--k) 62%,var(--ink))}
+.nav button[aria-pressed=true] .lb{display:inline}
+.nav button[aria-pressed=true] .ico{background:var(--k);color:#fff;transform:rotate(-8deg)}
 @media(prefers-reduced-motion:reduce){.nav .ico{transition:none}}
 .card{margin-top:12px;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--bg)}
 .fx{border:0;background:color-mix(in srgb,#f5a623 14%,var(--bg))}
 .lv{border:0;background:color-mix(in srgb,#f5a623 14%,var(--bg))}.lv .conv{margin-top:8px}
 .lvh{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap}.lvh b{display:flex;align-items:center;gap:8px;font-size:16px}
+.wshop{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:light-dark(#fff4c2,#3a3000);border:2px solid #ffc400;color:light-dark(#4d3b00,#ffe27a);font-size:15px;line-height:1.4}
+.wshop[hidden]{display:none}.wshop .tri{flex:none;display:flex;animation:wob .9s ease-in-out 2}.wshop svg{width:32px;height:32px}
+#ef .wshop{margin:10px 0 0}.wshop .nw{display:inline-block;white-space:nowrap}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){.wshop .tri{animation:none}}
 .g3d{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(max-width:600px){.g3d{grid-template-columns:minmax(0,1fr)}}
 .fxh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.fxh h2{font-size:17px;display:flex;align-items:center;gap:8px}
 .ico2{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f5a623;color:#fff}.ico2 svg{width:18px;height:18px}
@@ -204,10 +211,10 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 <h1 id="tname"></h1>
 <p class="small top" id="tsub" style="margin:-4px 0 0"></p>
 <nav class="nav" id="nav" aria-label="切換頁面">
-<button type="button" data-v="plan" style="--k:#3d8bf2" aria-pressed="true"><span class="ico" data-i="plan"></span>行程</button>
-<button type="button" data-v="info" style="--k:#14a3a0" aria-pressed="false"><span class="ico" data-i="flight"></span>旅程資訊</button>
-<button type="button" data-v="ledger" style="--k:#f5a623" aria-pressed="false"><span class="ico" data-i="ledger"></span>記帳</button>
-<button type="button" data-v="split" style="--k:#ef6f9a" aria-pressed="false"><span class="ico" data-i="split"></span>分帳</button>
+<button type="button" data-v="plan" style="--k:#3d8bf2" aria-pressed="true" aria-label="行程" title="行程"><span class="ico" data-i="plan"></span><span class="lb">行程</span></button>
+<button type="button" data-v="info" style="--k:#14a3a0" aria-pressed="false" aria-label="旅程資訊" title="旅程資訊"><span class="ico" data-i="flight"></span><span class="lb">旅程資訊</span></button>
+<button type="button" data-v="ledger" style="--k:#f5a623" aria-pressed="false" aria-label="記帳" title="記帳"><span class="ico" data-i="ledger"></span><span class="lb">記帳</span></button>
+<button type="button" data-v="split" style="--k:#ef6f9a" aria-pressed="false" aria-label="分帳" title="分帳"><span class="ico" data-i="split"></span><span class="lb">分帳</span></button>
 </nav>
 
 <div id="vPlan">
@@ -222,6 +229,7 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 <form class="add" id="f">
   <h4 id="ftitle">新增行程</h4>
   <div class="cats" id="cats"></div>
+  <p class="wshop" id="shopWarn" role="note" hidden><span class="tri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.5 21h21z" fill="#ffc400" stroke="#2b2200" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9v5.6" stroke="#2b2200" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.7" r="1.4" fill="#2b2200"/></svg></span><b>免稅不是免費，<span class="nw">購物一時爽，帳單一十萬</span></b></p>
   <div class="grid3">
     <label class="f">開始時間<input id="ftime" type="time" required></label>
     <label class="f">預留時間<select id="fdur"></select></label>
@@ -334,6 +342,7 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
       <label class="f">付款方式<select id="ePay"></select></label>
       <label class="f full">誰付的<select id="ePayer"></select></label>
     </div>
+    <p class="wshop" id="shopWarn2" role="note" hidden><span class="tri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.5 21h21z" fill="#ffc400" stroke="#2b2200" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9v5.6" stroke="#2b2200" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.7" r="1.4" fill="#2b2200"/></svg></span><b>免稅不是免費，<span class="nw">購物一時爽，帳單一十萬</span></b></p>
     <p class="small" style="margin:10px 0 4px">誰要分攤</p>
     <div class="who" id="eSplit"></div>
     <p class="small" id="eWhoHint" style="margin:4px 0 0"></p>
@@ -529,6 +538,7 @@ function renderList(){
 function renderCats(){
   $('cats').innerHTML=CATS.map(([k,n])=>`<button class="cat" type="button" data-c="${k}" style="--cc:var(--c-${k})" aria-pressed="${k===cat}">${svg(CI[k])}${n}</button>`).join('');
   $('sugg').innerHTML=SUG[cat].map(s=>`<button class="sg" type="button" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+  $('shopWarn').hidden=cat!=='shop';
 }
 function renderMembers(){
   $('mems').innerHTML=S.trip.members.map((m,i)=>`<span>${av(m)}${esc(m)}<button type="button" data-rm="${i}" aria-label="移除 ${esc(m)}">×</button></span>`).join('');
@@ -613,6 +623,7 @@ function renderExpForm(e,pre){
   updEHint();
 }
 function updEHint(){
+  $('shopWarn2').hidden=$('eCat').value!=='shop';
   const a=Number($('eAmt').value),n=$('eSplit').querySelectorAll('input:checked').length||1;
   $('eHint').textContent=a>0?`≈ ${twd(a)}・${n} 人分，每人 ${won(a/n)}（${twd(a/n)}）`:'';
 }
@@ -873,8 +884,8 @@ $('rxBtn').addEventListener('click',refreshRate);
 $('rxSet').addEventListener('click',()=>{const v=Number($('rxMan').value);if(!(v>0)){$('rxMsg').textContent='請填大於 0 的數字。';return}
   Object.assign(S.trip,{rate:v,rateAt:'manual'});save();$('rxMan').value='';$('rxMsg').textContent='';moneyAll();toast(`匯率改成 1 ${S.trip.cur} = ${v} 台幣`,false)});
 for(const id of['cvK','cvT','lvK','lvT'])$(id).addEventListener('input',()=>conv(id));
-$('eItem').addEventListener('change',()=>{const f=findItem($('eItem').value);if(f){$('eTitle').value=f.i.title;$('eCat').value=f.i.cat;dayOpts(f.k)}else{$('eTitle').value='';$('eTitle').focus()}});
-$('eAmt').addEventListener('input',updEHint);$('eSplit').addEventListener('change',updEHint);
+$('eItem').addEventListener('change',()=>{const f=findItem($('eItem').value);if(f){$('eTitle').value=f.i.title;$('eCat').value=f.i.cat;dayOpts(f.k);updEHint()}else{$('eTitle').value='';$('eTitle').focus()}});
+$('eAmt').addEventListener('input',updEHint);$('eCat').addEventListener('change',updEHint);$('eSplit').addEventListener('change',updEHint);
 $('ecancel').addEventListener('click',()=>renderExpForm(null));
 $('ef').addEventListener('submit',e=>{
   e.preventDefault();const amt=Number($('eAmt').value);
