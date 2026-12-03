@@ -171,6 +171,8 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 @media(prefers-reduced-motion:reduce){.nav .ico{transition:none}}
 .card{margin-top:12px;border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:var(--bg)}
 .fx{border:0;background:color-mix(in srgb,#f5a623 14%,var(--bg))}
+.lv{border:0;background:color-mix(in srgb,#f5a623 14%,var(--bg))}.lv .conv{margin-top:8px}
+.lvh{display:flex;justify-content:space-between;align-items:center;gap:6px 10px;flex-wrap:wrap}.lvh b{display:flex;align-items:center;gap:8px;font-size:16px}
 .g3d{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}@media(max-width:600px){.g3d{grid-template-columns:minmax(0,1fr)}}
 .fxh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.fxh h2{font-size:17px;display:flex;align-items:center;gap:8px}
 .ico2{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#f5a623;color:#fff}.ico2 svg{width:18px;height:18px}
@@ -316,6 +318,10 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 </section>
 
 <section id="vLedger" hidden>
+  <div class="card lv">
+    <div class="lvh"><b><span class="ico2" data-i="coin"></span>即時換匯</b><span class="small" id="lvRate"></span></div>
+    <div class="conv"><label class="f" id="lvL">韓元<input id="lvK" type="number" min="0" step="any" inputmode="decimal" placeholder="輸入金額"></label><span>=</span><label class="f">台幣<input id="lvT" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label></div>
+  </div>
   <div class="card tot" id="tot"></div>
   <form class="add" id="ef">
     <h4 id="eft">記一筆帳</h4>
@@ -558,7 +564,8 @@ function renderRate(){
   $('rxBig').textContent=`${won(u)} ≈ NT$${(u*r).toLocaleString('en-US',{maximumFractionDigits:1})}`;
   $('rxSub').textContent=`1 ${t.cur} = ${r} 台幣・NT$1 ≈ ${won(1/r)}`;
   $('rxAt').textContent=t.rateAt===todayKey()?`今天抓的市場中間價${t.rateSrc?`（資料 ${t.rateSrc} 更新）`:''}，換錢所和刷卡會略有差異`:t.rateAt==='manual'?'這是手動輸入的匯率，按「更新匯率」可改抓今天的':t.rateAt?`這是 ${md(t.rateAt)} 抓的匯率，按「更新匯率」抓今天的`:'預設匯率，按「更新匯率」抓今天的';
-  $('cvL').firstChild.textContent=nm;$('eAmtL').firstChild.textContent=`金額（${nm}）`;
+  $('cvL').firstChild.textContent=nm;$('lvL').firstChild.textContent=nm;
+  $('lvRate').textContent=`1 ${t.cur} = ${r} 台幣・${t.rateAt===todayKey()?'今日匯率':t.rateAt==='manual'?'手動匯率':'到旅程資訊按「更新匯率」'}`;$('eAmtL').firstChild.textContent=`金額（${nm}）`;
   $('rxMan').placeholder=`1 ${t.cur} = ? 台幣`;
 }
 async function refreshRate(){
@@ -571,8 +578,12 @@ async function refreshRate(){
   catch(e){$('rxMsg').textContent=`抓不到匯率（可能沒有網路），先用 1 ${c} = ${S.trip.rate} 台幣計算。`}
 }
 const autoRate=()=>{if(!rateTried&&S.trip.rateAt!==todayKey()&&S.trip.rateAt!=='manual'){rateTried=true;refreshRate()}};
-function conv(src){const r=S.trip.rate,k=$('cvK'),w=$('cvT');
-  if(src==='t')k.value=w.value===''?'':Math.round(Number(w.value)/r);else w.value=k.value===''?'':Math.round(Number(k.value)*r)}
+function conv(src){
+  const r=S.trip.rate,fx=v=>r>1?Math.round(v*100)/100:Math.round(v),tw=v=>Math.round(v*10)/10;
+  for(const[a,b]of[['cvK','cvT'],['lvK','lvT']]){const k=$(a),w=$(b);
+    if(src===b)k.value=w.value===''?'':fx(Number(w.value)/r);
+    else if(!src||src===a)w.value=k.value===''?'':tw(Number(k.value)*r)}
+}
 function moneyAll(){renderRate();conv();renderExpList();renderSplit();renderList();updEHint()}
 function itemOpts(sel){
   const ds=dates();
@@ -861,7 +872,7 @@ $('ePay').innerHTML=PAYS.map(p=>`<option>${p}</option>`).join('');
 $('rxBtn').addEventListener('click',refreshRate);
 $('rxSet').addEventListener('click',()=>{const v=Number($('rxMan').value);if(!(v>0)){$('rxMsg').textContent='請填大於 0 的數字。';return}
   Object.assign(S.trip,{rate:v,rateAt:'manual'});save();$('rxMan').value='';$('rxMsg').textContent='';moneyAll();toast(`匯率改成 1 ${S.trip.cur} = ${v} 台幣`,false)});
-$('cvK').addEventListener('input',()=>conv('k'));$('cvT').addEventListener('input',()=>conv('t'));
+for(const id of['cvK','cvT','lvK','lvT'])$(id).addEventListener('input',()=>conv(id));
 $('eItem').addEventListener('change',()=>{const f=findItem($('eItem').value);if(f){$('eTitle').value=f.i.title;$('eCat').value=f.i.cat;dayOpts(f.k)}else{$('eTitle').value='';$('eTitle').focus()}});
 $('eAmt').addEventListener('input',updEHint);$('eSplit').addEventListener('change',updEHint);
 $('ecancel').addEventListener('click',()=>renderExpForm(null));
